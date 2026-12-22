@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>بردچی هوشمند</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f5f5;font-family:Tahoma,Arial,sans-serif}
+header{padding:22px 18px;background:#1b1b1b;border-bottom:1px solid #333}
+h1{font-size:23px;margin:0 0 7px;color:#ffd33d}header p{margin:0;color:#bbb;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+button{border:0;border-radius:12px;padding:12px 14px;background:#ffd33d;color:#171717;font-weight:bold;font-size:14px}
+.chips button{background:#292929;color:#eee;border:1px solid #444}
+#chat{height:55vh;min-height:320px;overflow:auto;background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:12px}
+.msg{white-space:pre-wrap;line-height:1.9;padding:12px;margin:8px 0;border-radius:12px;max-width:94%}
+.user{background:#393321;margin-right:auto}.bot{background:#282828;margin-left:auto}
+form{display:flex;gap:8px;margin-top:12px}textarea{flex:1;resize:vertical;min-height:54px;max-height:140px;border-radius:12px;padding:13px;background:#202020;color:white;border:1px solid #444;font:14px Tahoma}
+#status{color:#aaa;font-size:12px;margin:10px 4px}.foot{color:#888;font-size:11px;line-height:1.8;margin-top:15px}
+</style></head>
+<body>
+<header><h1>بردچی هوشمند 🤖</h1><p>دستیار تولید محتوا و همراه کسب‌وکار بردچی</p></header>
+<main>
+<div class="chips">
+<button type="button" data-prompt="برای پیج بردچی ۳ استوری جذاب درباره خرید بردهای مخابراتی بنویس.">۳ استوری بساز</button>
+<button type="button" data-prompt="یک سناریوی ریلز ۳۰ ثانیه‌ای برای معرفی بردچی بنویس.">سناریوی ریلز</button>
+<button type="button" data-prompt="یک کپشن حرفه‌ای و صمیمی برای خرید بردهای ضایعاتی بنویس.">کپشن بساز</button>
+<button type="button" data-prompt="برای این هفته برنامه محتوایی ساده و قابل اجرا برای پیج بردچی بده.">برنامه هفتگی</button>
+</div>
+<div id="chat" aria-live="polite">
+<div class="msg bot">سلام! من دستیار بردچی‌ام. 👋<br>می‌تونم کپشن، سناریوی ریلز، استوری و ایده تبلیغاتی آماده کنم.<br><br>برای شروع یکی از دکمه‌ها رو بزن یا درخواستت رو بنویس.</div>
+</div>
+<div id="status">نسخه آزمایشی رابط کاربری. برای پاسخ واقعی باید سرور و کلید API راه‌اندازی شود.</div>
+<form id="form"><textarea id="input" placeholder="مثلاً برای امروز ۳ تا استوری آماده کن..." required></textarea><button>ارسال</button></form>
+<div class="foot">کلید اتصال هوش مصنوعی نباید داخل این صفحه یا گوشی ذخیره شود. آن را فقط در تنظیمات امن سرور قرار بده.</div>
+</main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('input'), status=document.getElementById('status');
+const history=[];
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
+async function send(text){
+ if(!text.trim())return;
+ add(text,'user');history.push({role:'user',content:text});input.value='';
+ const pending=add('دارم فکر می‌کنم...','bot');status.textContent='در حال ارتباط با دستیار...';
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await r.json();pending.textContent=data.answer||data.error||'پاسخی دریافت نشد.';
+  if(data.answer){history.push({role:'assistant',content:data.answer});status.textContent='پاسخ آماده شد.'}
+  else status.textContent='اتصال هنوز راه‌اندازی نشده یا خطایی رخ داده است.';
+ }catch(e){pending.textContent='به سرور وصل نشدم. این نسخه تا زمان راه‌اندازی سرور فقط نمایشی است.';status.textContent='سرور در دسترس نیست.'}
+}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+</script></body></html>
